@@ -1,5 +1,6 @@
 /* =========================================================
-   Force Project — Simple Sign In Logic
+   Force Project — Sign In Logic (offline, localStorage)
+   Reads users saved on THIS computer (shared with register.js).
    ========================================================= */
 
 // Grab elements
@@ -13,11 +14,39 @@ const signInBtn    = document.getElementById('signInBtn');
 const success      = document.getElementById('success');
 const forgotLink   = document.getElementById('forgotLink');
 const info         = document.getElementById('info');
+const resetPanel   = document.getElementById('resetPanel');
+const questionStep = document.getElementById('questionStep');
+const newPwStep    = document.getElementById('newPwStep');
+const securityAnswer = document.getElementById('securityAnswer');
+const answerError  = document.getElementById('answerError');
+const verifyBtn    = document.getElementById('verifyBtn');
+const newPassword  = document.getElementById('newPassword');
+const newPwError   = document.getElementById('newPwError');
+const savePwBtn    = document.getElementById('savePwBtn');
 
-// Sample accounts (for demo only — never store real passwords in JS)
-const ACCOUNTS = {
-  'admin': 'Admin@123'
-};
+/* ---- Shared user storage (same key as register.js) ----
+   Each user: { password: "...", dob: "..." }                */
+const STORAGE_KEY = 'forceProjectUsers';
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+function saveUsers(users) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
+
+// Make sure the default admin account always exists
+(function ensureAdmin() {
+  const users = getUsers();
+  if (!users['admin']) {
+    users['admin'] = { password: 'Admin@123', dob: '01/01/1990' };
+    saveUsers(users);
+  }
+})();
 
 /* ---- Show / hide password ---- */
 toggleBtn.addEventListener('click', () => {
@@ -25,22 +54,6 @@ toggleBtn.addEventListener('click', () => {
   password.type = hidden ? 'text' : 'password';
   toggleBtn.textContent = hidden ? '🙈' : '👁️';
   toggleBtn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
-});
-
-/* ---- Forgot password ---- */
-forgotLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  success.classList.remove('show');
-
-  const id = userid.value.trim();
-  if (id === '') {
-    // Ask the user to type their ID first
-    info.textContent = 'Enter your User ID above, then click "Forgot password?" to get a reset link.';
-  } else {
-    // Real app: this is where you'd call your backend to send a reset email
-    info.textContent = `A password reset link has been sent for "${id}". Please check your email.`;
-  }
-  info.classList.add('show');
 });
 
 /* ---- Error helpers ---- */
@@ -55,44 +68,116 @@ function clearError(input, el) {
   input.closest('.input-shell').classList.remove('invalid');
 }
 
-// Clear errors as the user types
-userid.addEventListener('input', () => clearError(userid, useridError));
-password.addEventListener('input', () => clearError(password, passwordError));
+/* ---- Forgot password: security question flow ---- */
 
-/* ---- Submit ---- */
-form.addEventListener('submit', (e) => {
+// 1) Open the panel (needs a known User ID first)
+forgotLink.addEventListener('click', (e) => {
   e.preventDefault();
   success.classList.remove('show');
   info.classList.remove('show');
 
+  const id = userid.value.trim();
+  const users = getUsers();
+
+  if (id === '') {
+    info.textContent = 'Enter your User ID above first, then click "Forgot password?".';
+    info.classList.add('show');
+    return;
+  }
+  if (!users[id]) {
+    info.textContent = 'No account found for "' + id + '".';
+    info.classList.add('show');
+    return;
+  }
+
+  // Reset to step 1 and show the panel
+  newPwStep.classList.add('hidden');
+  questionStep.classList.remove('hidden');
+  securityAnswer.value = '';
+  clearError(securityAnswer, answerError);
+  resetPanel.classList.add('show');
+});
+
+// 2) Verify the security answer against THIS user's saved DOB
+verifyBtn.addEventListener('click', () => {
+  const id = userid.value.trim();
+  const users = getUsers();
+  const user = users[id];
+
+  if (securityAnswer.value.trim() === '') {
+    showError(securityAnswer, answerError, 'Please enter your date of birth.');
+    return;
+  }
+  if (!user || securityAnswer.value.trim() !== user.dob) {
+    showError(securityAnswer, answerError, 'Incorrect answer. Try again.');
+    return;
+  }
+  // Correct -> reveal new password step
+  clearError(securityAnswer, answerError);
+  questionStep.classList.add('hidden');
+  newPwStep.classList.remove('hidden');
+});
+
+// 3) Save the new password for this user
+savePwBtn.addEventListener('click', () => {
+  if (newPassword.value.trim() === '') {
+    showError(newPassword, newPwError, 'Enter a new password.');
+    return;
+  }
+  if (newPassword.value.length < 4) {
+    showError(newPassword, newPwError, 'Password must be at least 4 characters.');
+    return;
+  }
+  const id = userid.value.trim();
+  const users = getUsers();
+  users[id].password = newPassword.value;  // update saved password
+  saveUsers(users);
+
+  clearError(newPassword, newPwError);
+  resetPanel.classList.remove('show');
+  info.textContent = 'Password updated for "' + id + '". You can now sign in.';
+  info.classList.add('show');
+});
+
+// Clear reset-field errors while typing
+securityAnswer.addEventListener('input', () => clearError(securityAnswer, answerError));
+newPassword.addEventListener('input', () => clearError(newPassword, newPwError));
+
+// Clear login errors while typing
+userid.addEventListener('input', () => clearError(userid, useridError));
+password.addEventListener('input', () => clearError(password, passwordError));
+
+/* ---- Submit: check credentials against saved users ---- */
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  success.classList.remove('show');
+  info.classList.remove('show');
+  resetPanel.classList.remove('show');
+
   let valid = true;
 
-  // User ID required
   if (userid.value.trim() === '') {
     showError(userid, useridError, 'User ID is required.');
     valid = false;
   }
-  // Password required
   if (password.value.trim() === '') {
     showError(password, passwordError, 'Password is required.');
     valid = false;
   }
   if (!valid) return;
 
-  // Show loading spinner
   signInBtn.classList.add('loading');
   signInBtn.disabled = true;
 
-  // Simulate checking credentials
   setTimeout(() => {
     signInBtn.classList.remove('loading');
     signInBtn.disabled = false;
 
     const id = userid.value.trim();
     const pw = password.value;
+    const users = getUsers();
 
-    // Check against sample accounts
-    if (ACCOUNTS[id] && ACCOUNTS[id] === pw) {
+    if (users[id] && users[id].password === pw) {
       success.textContent = '✓ Signed in successfully!';
       success.classList.add('show');
       // Real app: window.location.href = 'dashboard.html';

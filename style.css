@@ -97,6 +97,22 @@ body {
 }
 .forgot-link:hover { color: var(--indigo-d); text-decoration: underline; }
 
+/* ---- Reset panel (forgot password) ---- */
+.reset-panel {
+  display: none;
+  text-align: left;
+  background: #f7f8fc;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.reset-panel.show { display: block; animation: rise 0.3s ease both; }
+.reset-q { font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; color: var(--ink); }
+.reset-q strong { color: var(--indigo); }
+.btn-sm { padding: 11px; font-size: 0.9rem; margin-top: 12px; box-shadow: none; }
+.hidden { display: none; }
+
 /* ---- Info message ---- */
 .info {
   display: none; margin-bottom: 14px; padding: 11px;
@@ -139,6 +155,14 @@ body {
   border-radius: 10px; font-size: 0.9rem; font-weight: 600;
 }
 .success.show { display: block; animation: rise 0.3s ease both; }
+
+/* ---- Register hint / link ---- */
+.register-hint { margin-top: 18px; font-size: 0.9rem; color: var(--grey); }
+.register-link {
+  color: #c0392b; font-weight: 700; text-decoration: none;
+  transition: color 0.2s;
+}
+.register-link:hover { color: #962d22; text-decoration: underline; }
 
 /* ---- Sample credentials ---- */
 .sample { margin-top: 26px; font-size: 0.8rem; color: var(--grey); }

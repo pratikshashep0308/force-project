@@ -47,7 +47,33 @@
         <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
       </div>
 
-      <!-- Info message (e.g. after clicking forgot password) -->
+      <!-- ===== Forgot password panel (hidden until link clicked) ===== -->
+      <div class="reset-panel" id="resetPanel">
+
+        <!-- Step 1: security question -->
+        <div id="questionStep">
+          <p class="reset-q">Security question: <strong>Date of birth?</strong></p>
+          <div class="input-shell">
+            <span class="icon">🎂</span>
+            <input type="text" id="securityAnswer" placeholder="DD/MM/YYYY" />
+          </div>
+          <small class="error" id="answerError"></small>
+          <button type="button" class="btn btn-sm" id="verifyBtn">Verify</button>
+        </div>
+
+        <!-- Step 2: new password (revealed only after correct answer) -->
+        <div id="newPwStep" class="hidden">
+          <p class="reset-q">Set a new password</p>
+          <div class="input-shell">
+            <span class="icon">🔑</span>
+            <input type="password" id="newPassword" placeholder="Enter new password" />
+          </div>
+          <small class="error" id="newPwError"></small>
+          <button type="button" class="btn btn-sm" id="savePwBtn">Save new password</button>
+        </div>
+      </div>
+
+      <!-- Info / status message -->
       <div class="info" id="info"></div>
 
       <!-- Sign In button with spinner -->
@@ -60,10 +86,14 @@
       <div class="success" id="success">✓ Signed in successfully!</div>
     </form>
 
-    <!-- Sample credentials -->
+    <!-- New user registration link -->
+    <p class="register-hint">
+      New User ? <a href="register.html" class="register-link">Register Now</a>
+    </p>
+
+    <!-- Default account hint -->
     <p class="sample">
-      Sample:
-      <code>admin / Admin@123</code>
+      Default admin: <code>admin / Admin@123</code>
     </p>
   </div>
 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Force Project | Register</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Registration card -->
+  <div class="card">
+
+    <div class="lock">📝</div>
+    <h1 class="title">Create Account</h1>
+    <p class="subtitle">Register a new user</p>
+
+    <form id="registerForm" novalidate>
+
+      <!-- User ID -->
+      <div class="field">
+        <label for="newUserId">User ID</label>
+        <div class="input-shell">
+          <span class="icon">👤</span>
+          <input type="text" id="newUserId" placeholder="Choose a user ID" autocomplete="username" />
+        </div>
+        <small class="error" id="newUserIdError"></small>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <div class="input-shell">
+          <span class="icon">🔑</span>
+          <input type="password" id="regPassword" placeholder="Choose a password" autocomplete="new-password" />
+          <button type="button" class="toggle" id="toggleRegPw" aria-label="Show password">👁️</button>
+        </div>
+        <small class="error" id="regPasswordError"></small>
+      </div>
+
+      <!-- Security answer (date of birth) -->
+      <div class="field">
+        <label for="regDob">Security question: Date of birth?</label>
+        <div class="input-shell">
+          <span class="icon">🎂</span>
+          <input type="text" id="regDob" placeholder="DD/MM/YYYY" />
+        </div>
+        <small class="error" id="regDobError"></small>
+      </div>
+
+      <!-- Register button -->
+      <button type="submit" class="btn" id="registerBtn">
+        <span class="btn-label">Register</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+
+      <!-- Success message -->
+      <div class="success" id="regSuccess">✓ Account created! Redirecting to sign in…</div>
+    </form>
+
+    <!-- Back to login link -->
+    <p class="register-hint">
+      Already have an account? <a href="index.html" class="register-link">Sign In</a>
+    </p>
+  </div>
+
+  <script src="register.js"></script>
+</body>
+</html>
