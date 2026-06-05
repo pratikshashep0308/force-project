@@ -66,14 +66,18 @@ body {
   background: #fff;
   box-shadow: 0 0 0 4px rgba(91, 98, 244, 0.12);
 }
-.input-shell .icon { font-size: 1rem; }
+.input-shell .icon { font-size: 1rem; pointer-events: none; user-select: none; }
 .input-shell input {
   flex: 1; border: none; outline: none; background: transparent;
-  padding: 13px 2px; font-size: 0.95rem; color: var(--ink);
+  padding: 13px 2px; font-size: 16px; color: var(--ink);
+  -webkit-appearance: none; appearance: none;
 }
 .input-shell.invalid { border-color: var(--danger); background: #fdf3f3; }
 
-.toggle { background: none; border: none; cursor: pointer; font-size: 1rem; opacity: 0.6; }
+.toggle {
+  background: none; border: none; cursor: pointer; font-size: 1rem; opacity: 0.6;
+  padding: 8px; line-height: 1; -webkit-tap-highlight-color: transparent;
+}
 .toggle:hover { opacity: 1; }
 
 /* ---- Errors ---- */
@@ -83,6 +87,24 @@ body {
   opacity: 0; transition: opacity 0.2s;
 }
 .error.show { opacity: 1; }
+
+/* ---- Forgot password ---- */
+.forgot-row { text-align: right; margin: -6px 0 16px; }
+.forgot-link {
+  font-size: 0.85rem; font-weight: 600;
+  color: var(--indigo); text-decoration: none;
+  transition: color 0.2s;
+}
+.forgot-link:hover { color: var(--indigo-d); text-decoration: underline; }
+
+/* ---- Info message ---- */
+.info {
+  display: none; margin-bottom: 14px; padding: 11px;
+  background: #eef0fb; color: var(--indigo);
+  border-radius: 10px; font-size: 0.85rem; font-weight: 500;
+  text-align: left;
+}
+.info.show { display: block; animation: rise 0.3s ease both; }
 
 /* ---- Button ---- */
 .btn {
